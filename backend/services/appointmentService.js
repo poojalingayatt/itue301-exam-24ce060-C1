@@ -79,6 +79,20 @@ const getPatientAppointments = async (patientId) =>
     .populate('doctorId', 'name specialization');
 
 /**
+ * Supplemental endpoint service: retrieves all appointments assigned to the authenticated doctor.
+ */
+const getDoctorAppointments = async (doctorUserId) => {
+  const doctor = await Doctor.findOne({ userId: doctorUserId }).select('_id').lean();
+  if (!doctor) {
+    throw new AppError('Linked doctor profile not found for this account', 403);
+  }
+
+  return Appointment.find({ doctorId: doctor._id })
+    .sort({ date: 1, timeSlot: 1 })
+    .populate('patientId', 'name phone');
+};
+
+/**
  * Cancels an appointment owned by the patient if its current status is 'booked'.
  */
 const cancelAppointment = async (appointmentId, patientId) => {
@@ -104,6 +118,7 @@ const cancelAppointment = async (appointmentId, patientId) => {
 
   appointment.status = 'cancelled';
   await appointment.save();
+  await appointment.populate('doctorId', 'name specialization');
 
   return appointment;
 };
@@ -136,6 +151,7 @@ const updateAppointmentStatus = async (appointmentId, doctorUserId, nextStatus) 
 
   appointment.status = nextStatus;
   await appointment.save();
+  await appointment.populate('patientId', 'name phone');
 
   return appointment;
 };
@@ -143,6 +159,7 @@ const updateAppointmentStatus = async (appointmentId, doctorUserId, nextStatus) 
 module.exports = {
   bookAppointment,
   getPatientAppointments,
+  getDoctorAppointments,
   cancelAppointment,
   updateAppointmentStatus,
 };

@@ -53,6 +53,24 @@ const getMyAppointments = async (req, res, next) => {
 };
 
 /**
+ * GET /api/v1/appointments/doctor (Supplemental endpoint)
+ * Returns appointments assigned to the authenticated doctor.
+ */
+const getDoctorAppointments = async (req, res, next) => {
+  try {
+    const appointments = await appointmentService.getDoctorAppointments(req.user.id);
+
+    return res.status(200).json({
+      success: true,
+      count: appointments.length,
+      data: appointments,
+    });
+  } catch (err) {
+    return next(err);
+  }
+};
+
+/**
  * PATCH /api/v1/appointments/:id/cancel
  * Cancels an appointment owned by the authenticated patient if currently 'booked'.
  */
@@ -96,6 +114,7 @@ const updateAppointmentStatus = async (req, res, next) => {
 module.exports = {
   bookAppointment,
   getMyAppointments,
+  getDoctorAppointments,
   cancelAppointment,
   updateAppointmentStatus,
 };

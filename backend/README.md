@@ -165,6 +165,14 @@ The server will validate environment variables, connect to MongoDB, sync indexes
 | `PATCH` | `/api/v1/appointments/:id/cancel` | Owner | Cancel own `booked` appointment |
 | `PATCH` | `/api/v1/appointments/:id/status` | Doctor | Progress appointment status sequentially |
 
+### Supplemental Endpoint (Added for Doctor Panel Integration)
+
+Separate from the eight mandatory examination endpoints above, one supplemental authenticated endpoint is provided so the Doctor Panel UI can load real assigned appointments from MongoDB without mock data:
+
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/appointments/doctor` | Doctor | Retrieve appointments assigned to the authenticated doctor (`Doctor.userId === req.user.id`), populated with patient `name` and `phone`. |
+
 ### Sample Request & Response Bodies
 
 #### 1. `POST /api/v1/auth/register`
